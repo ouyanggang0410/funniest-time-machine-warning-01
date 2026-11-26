@@ -22,6 +22,10 @@ def main() -> None:
     out = Path("/output/entry.txt")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(ENTRY, encoding="utf-8")
+    # Round-trip check: what landed on disk must be byte-identical to ENTRY,
+    # so an encoding or write error fails loudly instead of shipping a
+    # truncated or altered label.
+    assert out.read_bytes() == ENTRY.encode("utf-8"), "written file differs from entry"
 
 
 if __name__ == "__main__":
